@@ -5,6 +5,11 @@ INSERT INTO authors (name, email, bio, country) VALUES
 ('Jorge Luis Borges', 'jorge.luis.borges@gmail.com', 'Escritor argentino, conocido por sus cuentos y ensayos', 'Argentina'),
 ('Mario Vargas Llosa', 'mario.vargas.llosa@outlook.com', 'Novelista peruano, autor de La ciudad y los perros', 'Perú');
 
+/*
+--datos para verbos posts consumo API
+('Laura Esquivel', 'laura.esquivel@gmail.com', 'Novelista mexicana, autora de Como agua para chocolate', 'México');
+*/
+
 INSERT INTO posts (title, content, author_id, published) VALUES
 ('Cien años de soledad', 'Cien años de soledad es una novela escrita por Gabriel García Márquez, publicada en 1967. La historia sigue la vida de la familia Buendía a lo largo de varias generaciones en el pueblo ficticio de Macondo.', 1, TRUE),
 ('La casa de los espíritus', 'La casa de los espíritus es una novela escrita por Isabel Allende, publicada en 1982. La historia sigue la vida de la familia Trueba a lo largo de varias generaciones en Chile.', 2, TRUE),
