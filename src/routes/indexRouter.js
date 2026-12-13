@@ -1,9 +1,12 @@
 import {Router} from "express";
-import booksRouter from "./booksRouter.js";
+import authorsRouter from "./authorsRouter.js";
+import postsRouter from "./postsRouter.js";
 
 
 const router = Router();    
 
-router.use("/books", booksRouter);
+router.use("/posts", postsRouter);
+router.use("/authors", authorsRouter);
+
 
 export default router;
