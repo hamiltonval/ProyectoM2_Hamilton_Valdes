@@ -35,7 +35,7 @@ export const createPost = async (req, res, next) => {
         res.status(201).json(result.rows[0]);
     } catch (error) {
         if (error.code === "23503") { // foreign key violation error code for PostgreSQL
-        return res.status(409).json({ message: "Email already exists" });
+        return res.status(409).json({ message: "Author not found" });
       }  
         next(error);
     }   
