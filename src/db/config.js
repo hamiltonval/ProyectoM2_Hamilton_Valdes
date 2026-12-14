@@ -6,6 +6,7 @@ import { Pool } from 'pg';
 dotenv.config({ path: resolve(dirname(fileURLToPath(import.meta.url)), '../../.env') });
 
 const pool = new Pool({
+    /*
     host: process.env.DB_HOST,
     port: process.env.DB_PORT,
     database: process.env.DB_NAME,
@@ -14,6 +15,8 @@ const pool = new Pool({
     max: 20,
     idleTimeoutMillis: 30000,
     connectionTimeoutMillis: 2000,
+    */
+    connectionString: process.env.DATABASE_URL,
 });
 
 export default pool;

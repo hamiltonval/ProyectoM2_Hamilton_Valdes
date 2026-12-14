@@ -1,0 +1,502 @@
+openapi: 3.1.1
+info:
+  title: Blog API
+  description: REST API for managing authors and their posts.
+  version: 1.0.0
+  contact:
+    name: Hamilton Valdes
+    email: valdes.ha@outlook.com
+
+servers:
+  - url: http://localhost:3000
+    description: Local development server
+  - url: https://blog-api-production.up.railway
+    description: Produccion
+
+tags:
+  - name: Health
+  - name: Authors
+  - name: Posts
+
+paths:
+  /health:
+    get:
+      tags:
+        - Health
+      summary: Check whether the API is running
+      operationId: getHealth
+      responses:
+        "200":
+          description: API is running
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - status
+                  - uptime
+                properties:
+                  status:
+                    type: string
+                    const: OK
+                  uptime:
+                    type: number
+                    description: Process uptime in seconds
+              example:
+                status: OK
+                uptime: 42.5
+
+  /authors:
+    get:
+      tags:
+        - Authors
+      summary: List all authors
+      description: returns the complete list of all authors
+      operationId: getAuthors
+      responses:
+        "200":
+          description: Authors returned successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Author"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+    post:
+      tags:
+        - Authors
+      summary: Create an author
+      operationId: createAuthor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AuthorInput"
+            example:
+              name: Isabel Allende
+              email: isabel@example.com
+              bio: Chilean novelist
+              country: Chile
+      responses:
+        "201":
+          description: Author created successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Author"
+        "400":
+          description: Name, email, or country is missing
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageError"
+              example:
+                message: Name, email, and country are required
+        "409":
+          description: An author with that email already exists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageError"
+              example:
+                message: Email already exists
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /authors/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      tags:
+        - Authors
+      summary: Get an author by ID
+      operationId: getAuthorById
+      responses:
+        "200":
+          description: Author returned successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Author"
+        "404":
+          $ref: "#/components/responses/AuthorNotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+    put:
+      tags:
+        - Authors
+      summary: Update an author
+      description: All fields are optional. Omitted or null fields keep their current values.
+      operationId: updateAuthor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AuthorUpdate"
+            example:
+              name: Isabel Allende Updated
+              country: Chile
+      responses:
+        "200":
+          description: Author updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Author"
+        "404":
+          $ref: "#/components/responses/AuthorNotFound"
+        "409":
+          description: An author with that email already exists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageError"
+              example:
+                message: Email already exists
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+    delete:
+      tags:
+        - Authors
+      summary: Delete an author
+      operationId: deleteAuthor
+      responses:
+        "200":
+          description: Author deleted successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+              example:
+                message: Author deleted successfully
+        "404":
+          $ref: "#/components/responses/AuthorNotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /posts:
+    get:
+      tags:
+        - Posts
+      summary: List all posts
+      operationId: getPosts
+      responses:
+        "200":
+          description: Posts returned successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Post"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+    post:
+      tags:
+        - Posts
+      summary: Create a post
+      operationId: createPost
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PostInput"
+            example:
+              title: My first post
+              content: This is the content of my first post.
+              author_id: 1
+              published: false
+      responses:
+        "201":
+          description: Post created successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Post"
+        "400":
+          description: A required field is missing
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageError"
+              example:
+                message: Title, content, and author_id are required
+        "409":
+          $ref: "#/components/responses/AuthorNotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /posts/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      tags:
+        - Posts
+      summary: Get a post by ID
+      operationId: getPostById
+      responses:
+        "200":
+          description: Post returned successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Post"
+        "404":
+          $ref: "#/components/responses/PostNotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+    put:
+      tags:
+        - Posts
+      summary: Update a post
+      operationId: updatePost
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PostUpdate"
+            example:
+              title: Updated post title
+              content: Updated post content.
+              author_id: 1
+              published: true
+      responses:
+        "200":
+          description: Post updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Post"
+        "400":
+          description: A required field is missing
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageError"
+              example:
+                message: Title, content, and author_id are required
+        "404":
+          $ref: "#/components/responses/PostNotFound"
+        "409":
+          $ref: "#/components/responses/AuthorNotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+    delete:
+      tags:
+        - Posts
+      summary: Delete a post
+      operationId: deletePost
+      responses:
+        "200":
+          description: Deleted post
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Post"
+        "404":
+          $ref: "#/components/responses/PostNotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+components:
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      description: Numeric resource ID
+      schema:
+        type: integer
+        minimum: 1
+
+  schemas:
+    Author:
+      type: object
+      required:
+        - id
+        - name
+        - email
+        - country
+        - created_at
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          maxLength: 100
+          example: Isabel Allende
+        email:
+          type: string
+          format: email
+          maxLength: 255
+          example: isabel@example.com
+        bio:
+          type:
+            - string
+            - "null"
+          example: Chilean novelist
+        country:
+          type: string
+          maxLength: 100
+          example: Chile
+        created_at:
+          type: string
+          format: date-time
+    AuthorInput:
+      type: object
+      required:
+        - name
+        - email
+        - country
+      properties:
+        name:
+          type: string
+          maxLength: 100
+        email:
+          type: string
+          format: email
+          maxLength: 255
+        bio:
+          type:
+            - string
+            - "null"
+        country:
+          type: string
+          maxLength: 100
+    AuthorUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 100
+        email:
+          type: string
+          format: email
+          maxLength: 255
+        bio:
+          type:
+            - string
+            - "null"
+        country:
+          type: string
+          maxLength: 100
+    Post:
+      type: object
+      required:
+        - id
+        - title
+        - content
+        - author_id
+        - published
+        - created_at
+      properties:
+        id:
+          type: integer
+          example: 1
+        title:
+          type: string
+          maxLength: 255
+          example: My first post
+        content:
+          type: string
+          example: This is the content of my first post.
+        author_id:
+          type: integer
+          example: 1
+        published:
+          type: boolean
+          default: false
+        created_at:
+          type: string
+          format: date-time
+    PostInput:
+      type: object
+      required:
+        - title
+        - content
+        - author_id
+      properties:
+        title:
+          type: string
+          maxLength: 255
+        content:
+          type: string
+        author_id:
+          type: integer
+          minimum: 1
+          description: Must reference an existing author
+        published:
+          type: boolean
+          default: false
+    PostUpdate:
+      type: object
+      required:
+        - title
+        - content
+        - author_id
+      properties:
+        title:
+          type: string
+          maxLength: 255
+        content:
+          type: string
+        author_id:
+          type: integer
+          minimum: 1
+          description: Must reference an existing author
+        published:
+          type: boolean
+          default: false
+    Message:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+    MessageError:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+    Error:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
+          example: Internal Server Error
+
+  responses:
+    AuthorNotFound:
+      description: The specified author does not exist
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/MessageError"
+          example:
+            message: Author not found
+    PostNotFound:
+      description: The specified post does not exist
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/MessageError"
+          example:
+            message: Post not found
+    InternalServerError:
+      description: Unexpected server error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
