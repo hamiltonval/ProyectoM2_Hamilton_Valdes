@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { isEmailValid, isvalidName, iscountryValid, istitleValid, iscontentValid, isauthorIdValid } from '../src/utils/validators.js';
+import { isEmailValid, isvalidName, iscountryValid, istitleValid, iscontentValid, isauthorIdValid, isValidId } from '../src/utils/validators.js';
 
 // Test cases for the validation functions
 // validation for email 
@@ -22,6 +22,10 @@ describe("isEmailValid", () => {
 
     test('isEmailValid should return error message for undefined email', () => {
         expect(isEmailValid(undefined)).toContain('Email is required');
+    });
+
+    test('isEmailValid should reject non-string values', () => {
+      expect(isEmailValid(123)).toContain('Email must be a string');
     });
 
 });
@@ -130,8 +134,24 @@ describe("iscontentValid", () => {
 describe("isauthorIdValid", () => {
     test('isauthorIdValid should return null for valid author ID', () => {
         expect(isauthorIdValid('1')).toBeNull();
+        expect(isauthorIdValid(1)).toBeNull();
     });
     test('isauthorIdValid should return error message for empty author ID', () => {
         expect(isauthorIdValid("")).toContain('Author ID is required');
+    });
+    test('isauthorIdValid should reject non-positive integers', () => {
+        expect(isauthorIdValid(0)).toContain('positive integer');
+        expect(isauthorIdValid(1.5)).toContain('positive integer');
+    });
+});
+
+describe("isValidId", () => {
+    test('isValidId should accept positive integer route IDs', () => {
+        expect(isValidId('1')).toBeNull();
+    });
+
+    test('isValidId should reject invalid route IDs', () => {
+        expect(isValidId('0')).toContain('positive integer');
+        expect(isValidId('abc')).toContain('positive integer');
     });
 });
