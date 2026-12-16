@@ -10,7 +10,7 @@ info:
 servers:
   - url: http://localhost:3000
     description: Local development server
-  - url: https://blog-api-production.up.railway
+  - url: https://proyectom2hamiltonvaldes-production.up.railway.app/api-docs/
     description: Produccion
 
 tags:
