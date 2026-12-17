@@ -116,19 +116,32 @@ Este modo ejecuta la API en tu computadora; no la publica en Internet. Mantén a
 
 ## Tests
 
-Los tests de autores y publicaciones son de integración: se conectan a PostgreSQL y limpian las tablas antes de cada caso. Usa una **base de datos de pruebas dedicada**, no una base con datos que quieras conservar. En PowerShell, configura la conexión en la terminal de VS Code y crea las tablas de prueba:
+Los tests de autores y publicaciones son de integración: se conectan a PostgreSQL y limpian las tablas antes de cada caso. Usa una **base de datos de pruebas dedicada**, no una base con datos que quieras conservar. Vitest lee la conexión desde `.env.test` y exige que el nombre de la base termine en `_test`. Copia la plantilla:
 
 ```powershell
-$env:DATABASE_URL = "postgresql://postgres:tu_password@localhost:5432/blog_api_test"
+Copy-Item .env.test.example .env.test
+```
+
+En Git Bash:
+
+```bash
+cp .env.test.example .env.test
+```
+
+Edita `.env.test` con tu contraseña de PostgreSQL y crea la base de pruebas y sus tablas:
+
+```sh
 createdb -U postgres blog_api_test
 psql -U postgres -d blog_api_test -f src/db/setup.sql
 ```
 
-Después ejecuta:
+Después de configurar `DATABASE_URL` en `.env.test`, ejecuta:
 
 ```bash
 npm test -- --run
 ```
+
+No uses `.env` para los tests: puede apuntar a la base de desarrollo. `.env.test` está excluido de Git y no debe subirse al repositorio.
 
 Para ejecutar Vitest en modo interactivo:
 
